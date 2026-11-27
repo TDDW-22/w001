@@ -1,9 +1,11 @@
-# W001 / UFI001B OpenWrt r43519
+# 高通 410 UFI W001（UFI001B / MSM8916）OpenWrt r43519
 
-MSM8916 随身 WiFi 的 OpenWrt 全量刷机包公开版。
+高通 410 平台 UFI 随身 WiFi 的 OpenWrt 全量刷机包公开版。
 
+- 平台：高通 410（MSM8916）
+- 机型：UFI001B
 - 硬件丝印：`W001`
-- 设备：UFI001B / MSM8916 / eMMC 7,569,408 扇区
+- eMMC：7,569,408 扇区
 - 系统：ImmortalWrt SNAPSHOT r43519-73bc086a62 / kernel 7.3.6 / aarch64
 - 用途：中国电信 46011，LTE 数据 + IMS/VoLTE + 短信接收，不含 VoWiFi
 
