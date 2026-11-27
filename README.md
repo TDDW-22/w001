@@ -20,13 +20,26 @@ MSM8916 随身 WiFi 的 OpenWrt 全量刷机包公开版。
 - `W001_pkg11_ufi001c_baseband.zip`
 - `SHA256SUMS.txt`
 
+## 刷完就能用
+
+公开包包含 OpenWrt 底层 `boot.img + system.img`，以及公开干净 overlay：
+
+- `/lib/firmware/`：pkg11 / ufi001c 基带 23 文件
+- `/etc/config/network`：192.168.10.1
+- `/etc/config/wireless`：SSID `W001`，无密码
+- `/etc/config/dropbear`：启用 SSH，但无本机主机密钥
+- `/opt/simadmin/data.db`：空数据库，仅表结构，无短信、无会话
+- SimAdmin UI 补丁、`simselect`、`led4g`、首启启用脚本
+
+`flash_edl.ps1` 刷完 10 个通用分区后会自动等待 ADB，调用 `post_flash_public.ps1` 安装 overlay / 基带 / UI 补丁并重启。重启后开机、开热点、进 `http://192.168.10.1:3000`。
+
 ## 公开包剔除了什么
 
 公开仓库不包含本机身份数据，避免泄露：
 
 - `nv\modemst1.bin` / `modemst2.bin` / `fsg.bin`：NV、IMEI、校准
 - `full\devinfo.bin`：设备序列号相关信息
-- `overlay_upper.tar.gz`：本机 dropbear 主机密钥、SimAdmin 数据库、短信、WiFi 配置
+- 原 `overlay_upper.tar.gz` 中的本机短信、SimAdmin 数据库记录、dropbear 主机密钥、WiFi 密码
 
 因此公开包刷完后保留目标机自己的 NV/IMEI，不会跨机克隆。完整的本机 NV 包只保存在本地，不公开上传。
 
@@ -50,12 +63,11 @@ powershell -ExecutionPolicy Bypass -File .\flash_edl.ps1 -Port COM23
 
 `cdt -> sbl1 -> rpm -> tz -> hyp -> sec -> fsc -> aboot -> boot -> rootfs`
 
-每次设备复位后按提示重新冷进 9008，脚本自动重新识别 COM 口继续。
+每次设备复位后按提示重新冷进 9008，脚本自动重新识别 COM 口继续；最后自动安装 overlay 并重启。
 
 ## 限制
 
 1. 仅适用于同型号 UFI001B / MSM8916 / 同 eMMC 分区布局。
 2. 不含 NV，目标机必须使用自己的 modemst1/modemst2/fsg。
-3. 公开包不含 overlay，不包含本机短信、密钥、WiFi 密码。
+3. 公开 overlay 不含本机短信、密钥、WiFi 密码。
 4. 全量刷写 bootloader 分区有风险；刷机前自动备份，但仍需确认机型和分区一致。
-
