@@ -16,7 +16,7 @@ MSM8916 随身 WiFi 的 OpenWrt 全量刷机包公开版。
 
 见 Releases：
 
-- `04_OpenWrt_r43519_公开脱敏版.zip`
+- `04_OpenWrt_r43519_public.zip`
 - `W001_pkg11_ufi001c_baseband.zip`
 - `SHA256SUMS.txt`
 
@@ -58,3 +58,4 @@ powershell -ExecutionPolicy Bypass -File .\flash_edl.ps1 -Port COM23
 2. 不含 NV，目标机必须使用自己的 modemst1/modemst2/fsg。
 3. 公开包不含 overlay，不包含本机短信、密钥、WiFi 密码。
 4. 全量刷写 bootloader 分区有风险；刷机前自动备份，但仍需确认机型和分区一致。
+
