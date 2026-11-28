@@ -17,6 +17,10 @@
 - SimAdmin 上游：https://github.com/3899/SimAdmin
 - 基带：本机 pkg11 / ufi001c 参考副本，打包在 `W001_pkg11_ufi001c_baseband.zip` 和主包的 `firmware\` 目录
 
+## 手机端 APK
+
+- [`SimAdmin_Mobile_AI.apk`](./SimAdmin_Mobile_AI.apk)：SimAdmin 手机端 Android 壳，**AI 生成，永不更新**。仅用于随身查看 W001 后台，不随仓库后续维护。
+
 ## 下载
 
 见 Releases：
