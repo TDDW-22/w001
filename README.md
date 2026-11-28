@@ -8,6 +8,9 @@
 - eMMC：7,569,408 扇区
 - 系统：ImmortalWrt SNAPSHOT r43519-73bc086a62 / kernel 7.3.6 / aarch64
 - 用途：中国电信 46011，LTE 数据 + IMS/VoLTE + 短信接收，不含 VoWiFi
+- **SIM 限制：本包只能识别中国电信卡（46011）。中国移动、中国联通卡不识别，表现为 `sim-missing` / `no-atr-received`。**
+
+> **注意：只能识别电信卡。** 移动/联通 SIM 不要刷这个包，也不要指望换基带后能读；当前这套硬件/固件组合只验证了电信卡。
 
 ## 来源
 
@@ -69,7 +72,8 @@ powershell -ExecutionPolicy Bypass -File .\flash_edl.ps1 -Port COM23
 
 ## 限制
 
-1. 仅适用于同型号 UFI001B / MSM8916 / 同 eMMC 分区布局。
-2. 不含 NV，目标机必须使用自己的 modemst1/modemst2/fsg。
-3. 公开 overlay 不含本机短信、密钥、WiFi 密码。
-4. 全量刷写 bootloader 分区有风险；刷机前自动备份，但仍需确认机型和分区一致。
+1. **SIM 只能识别中国电信卡（46011）**；中国移动、中国联通卡不识别，会报 `sim-missing` / `no-atr-received`。
+2. 仅适用于同型号 UFI001B / MSM8916 / 同 eMMC 分区布局。
+3. 不含 NV，目标机必须使用自己的 modemst1/modemst2/fsg。
+4. 公开 overlay 不含本机短信、密钥、WiFi 密码。
+5. 全量刷写 bootloader 分区有风险；刷机前自动备份，但仍需确认机型和分区一致。
