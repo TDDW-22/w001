@@ -1,5 +1,9 @@
 高通 410 UFI W001（UFI001B / MSM8916）OpenWrt r43519 公开发布。
 
+## SIM 限制
+
+**本包只能识别中国电信卡（46011）。中国移动、中国联通卡不识别，表现为 `sim-missing` / `no-atr-received`。**
+
 ## 资产
 
 - `04_OpenWrt_r43519_public.zip`：公开脱敏包，含 OpenWrt 底层、公开干净 overlay、基带、SimAdmin UI 补丁、ADB、自动备份和刷后自动安装。
@@ -19,4 +23,4 @@
 - 来源：SimAdmin https://github.com/3899/SimAdmin
 - 硬件丝印：W001
 
-仅适用于高通 410 UFI W001（UFI001B / MSM8916）同型号、同 eMMC 分区布局；刷机有风险。
+仅适用于高通 410 UFI W001（UFI001B / MSM8916）同型号、同 eMMC 分区布局；仅识别中国电信卡，移动/联通卡不识别；刷机有风险。
