@@ -19,7 +19,18 @@
 
 ## 手机端 APK
 
-- [`SimAdmin_Mobile_AI.apk`](./SimAdmin_Mobile_AI.apk)：SimAdmin 手机端 Android 壳，**AI 生成，永不更新**。仅用于随身查看 W001 后台，不随仓库后续维护。
+[`SimAdmin_Mobile_AI.apk`](./SimAdmin_Mobile_AI.apk)：SimAdmin 手机端 Android 壳，**AI 生成**，随本仓库手动更新，不提供自动升级。
+
+- 版本：v1.5.0（versionCode 14，包名 `com.simadmin.mobile`）
+- 默认后台：`http://192.168.10.1:3000`；预设 W001 / F32 / 路由，支持自动探测
+- SHA256：`BA5D2DE8E5D728B1799D33597DDD4124A852053E872A7C6652C883E22839EB96`
+- 安装：签名与旧版不同，**先卸载旧版再装**，否则覆盖安装会失败
+
+本版新增：断连横幅（一键跳 WLAN / 重试）、下拉刷新、网络诊断页（SIM / 注册 / IPv4·IPv6 连通性，含 `qmicli` 排查命令）、短信统计·筛选·搜索·分页与会话气泡、通知发送队列与重试、扫描运营商一键手动注网、真实版本与构建时间显示、记住上次标签页、前后台自动暂停轮询。
+
+![概览](./preview-390.png)
+
+![网络诊断](./preview-diag.png)
 
 ## 下载
 
