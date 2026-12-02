@@ -17,16 +17,7 @@
 - SimAdmin 上游：https://github.com/3899/SimAdmin
 - 基带：本机 pkg11 / ufi001c 参考副本，打包在 `W001_pkg11_ufi001c_baseband.zip` 和主包的 `firmware\` 目录
 
-## 手机端 APK
-
-[`SimAdmin_Mobile_AI.apk`](./SimAdmin_Mobile_AI.apk)：SimAdmin 手机端 Android 壳，**AI 生成**，随本仓库手动更新，不提供自动升级。
-
-- 版本：v1.5.1（versionCode 15，包名 `com.simadmin.mobile`）
-- 默认后台：`http://192.168.10.1:3000`；预设 W001 / F32 / 路由，支持自动探测
-- SHA256：`EF8045F337F5494C267FDF054FC70E88A492CAE2384E27E3E3C667993D27E216`
-- 安装：签名与旧版不同，**先卸载旧版再装**，否则覆盖安装会失败
-
-本版新增：**WiFi 设置页**（设备热点 SSID/密码等由 LuCI 管，应用内直达无线设置；一键跳手机 WLAN；显示设备无线接口状态）、断连横幅（一键跳 WLAN / 重试）、下拉刷新、网络诊断页（SIM / 注册 / IPv4·IPv6 连通性，含 `qmicli` 排查命令）、短信统计·筛选·搜索·分页与会话气泡、通知发送队列与重试、扫描运营商一键手动注网、真实版本与构建时间显示、记住上次标签页、前后台自动暂停轮询。
+## 界面
 
 ![概览](./preview-390.png)
 
