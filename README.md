@@ -1,21 +1,18 @@
-# 高通 410 UFI W001（UFI001B / MSM8916）OpenWrt r43519
+# 高通 410 UFI W001（UFI001B / MSM8916）OpenWrt 7.3.8 公开全量包
 
-高通 410 平台 UFI 随身 WiFi 的 OpenWrt 全量刷机包公开版。
+高通 410 平台 UFI 随身 WiFi 的 OpenWrt 7.3.8 公开全量 9008 刷机包（2026-12-16 公开脱敏版）。
 
 - 平台：高通 410（MSM8916）
-- 机型：UFI001B
-- 硬件丝印：`W001`
+- 机型：UFI-W-001 / UFI001B（主板丝印 W001 / QRZL903-1）
 - eMMC：7,569,408 扇区
-- 系统：ImmortalWrt SNAPSHOT r43519-73bc086a62 / kernel 7.3.6 / aarch64
-- 用途：中国电信 46011，LTE 数据 + IMS/VoLTE + 短信接收，不含 VoWiFi
-- **SIM 限制：本包只能识别中国电信卡（46011）。中国移动、中国联通卡不识别，表现为 `sim-missing` / `no-atr-received`。**
-
-> **注意：只能识别电信卡。** 移动/联通 SIM 不要刷这个包，也不要指望换基带后能读；当前这套硬件/固件组合只验证了电信卡。
+- 系统：OpenWrt 7.3.8 / aarch64
+- 用途：中国电信 46011 场景，LTE 数据 + SimAdmin 数据/短信管理（默认 APN `ctnet`）
+- **SIM 限制：目前只验证中国电信卡（46011）。中国移动、中国联通卡未验证，可能表现为 `sim-missing` / `no-atr-received`。**
 
 ## 来源
 
 - SimAdmin 上游：https://github.com/3899/SimAdmin
-- 基带：本机 pkg11 / ufi001c 参考副本，打包在 `W001_pkg11_ufi001c_baseband.zip` 和主包的 `firmware\` 目录
+- 本包由 2026-12-16 的 OW 全量包脱敏整理，不公开任何设备 NV、IMEI、序列号或短信记录。
 
 ## 界面
 
@@ -29,59 +26,54 @@
 
 见 Releases：
 
-- `04_OpenWrt_r43519_public.zip`
-- `W001_pkg11_ufi001c_baseband.zip`
-- `SHA256SUMS.txt`
+- 最新 `v1.1.0`：`w001_7.3.8_public.zip`、`SHA256SUMS.txt`
+- 历史 `v1.0.0` 的旧版 r43519 包和 `W001_pkg11_ufi001c_baseband.zip` 继续保留
 
 ## 刷完就能用
 
-公开包包含 OpenWrt 底层 `boot.img + system.img`，以及公开干净 overlay：
+公开包包含完整的 9008 刷机文件：GPT 主/备表、引导与 bootloader、`boot-ext4.img`、`system-ext4.img`，共 12 项。
 
-- `/lib/firmware/`：pkg11 / ufi001c 基带 23 文件
-- `/etc/config/network`：192.168.10.1
-- `/etc/config/wireless`：SSID `W001`，无密码
-- `/etc/config/dropbear`：启用 SSH，但无本机主机密钥
-- `/opt/simadmin/data.db`：空数据库，仅表结构，无短信、无会话
-- SimAdmin UI 补丁、`simselect`、`led4g`、首启启用脚本
-
-`flash_edl.ps1` 刷完 10 个通用分区后会自动等待 ADB，调用 `post_flash_public.ps1` 安装 overlay / 基带 / UI 补丁并重启。重启后开机、开热点、进 `http://192.168.10.1:3000`。
+- 系统：OpenWrt 7.3.8，`boot-ext4.img` + `system-ext4.img` 全量分区
+- 管理地址：`http://192.168.10.1/`
+- SimAdmin：`http://192.168.10.1:3001/`
+- 默认 Wi-Fi：SSID `ImmortalWrt`，无密码
+- 默认 APN：`ctnet`；首次使用请在 SimAdmin 中启用数据连接并按实际 SIM 卡确认 APN
+- `/opt/simadmin/data.db`：空数据库，仅表结构，无短信、无通话记录、无会话
+- `/opt/simadmin/config.json`：干净默认配置，通知渠道默认关闭，不含 webhook / secret
 
 ## 公开包剔除了什么
 
 公开仓库不包含本机身份数据，避免泄露：
 
-- `nv\modemst1.bin` / `modemst2.bin` / `fsg.bin`：NV、IMEI、校准
-- `full\devinfo.bin`：设备序列号相关信息
-- 原 `overlay_upper.tar.gz` 中的本机短信、SimAdmin 数据库记录、dropbear 主机密钥、WiFi 密码
+- `modemst1` / `modemst2` / `fsg`：基带 NV、IMEI、射频校准
+- `devinfo`：设备序列号相关信息
+- SimAdmin 数据库中的本机 ICCID / IMSI / 手机号 / SMSC / 短信正文 / 验证码
+- SimAdmin 配置中的钉钉 webhook URL 和 secret
+- dropbear 主机密钥、设备生成的 DHCP DUID
+- `/root` 下的整盘镜像、基带备份和旧脚本备份
 
-因此公开包刷完后保留目标机自己的 NV/IMEI，不会跨机克隆。完整的本机 NV 包只保存在本地，不公开上传。
+`rawprogram_ow.xml` 和 `flash_9008.ps1` 已同步去除 `modemst1` / `modemst2` / `fsg` / `devinfo`，刷机时会跳过这些分区。
 
-## 刷机前自动备份
-
-`flash_edl.ps1` 会先调用 `backup_full.ps1`，读取 14 个 eMMC 分区：
-
-`cdt / sbl1 / rpm / tz / hyp / sec / modemst1 / modemst2 / fsc / fsg / aboot / boot / devinfo / rootfs`
-
-备份输出到 `C:\w001\backup\W001_before_full_<时间>\`，包含日志、GPT、14 个分区镜像和 SHA256SUMS。备份只留本机，不上传公开仓库。
+**因此公开包刷完后，目标机继续保留它自己的 NV/IMEI/序列号，不会跨机克隆。** 包内不含完整本机 NV，完整 NV 包不公开上传。
 
 ## 全量刷写
 
-设备冷进 9008 后：
+1. 设备先断开 USB。
+2. 双击 `flash_oneclick.cmd`（内部调用 `flash_9008.ps1`）。
+3. 脚本自动查找 9008 端口；检测到 ADB 会先执行 `adb reboot edl`，检测到 fastboot 会尝试 `fastboot oem edl`，都没有时按提示冷进入：拔 USB -> 按住按键 -> 插 USB -> 1~2 秒后松手。
+4. 一个 `emmcdl -x` 会话依次写入 12 项；GPT 主/备表最后写，中途失败仍保持原分区表。
+5. 写完后自动复位；拔掉 USB，等 3 秒再插回，首次启动约 60~70 秒。
 
-```powershell
-powershell -ExecutionPolicy Bypass -File .\flash_edl.ps1 -Port COM23
-```
+写入的 12 项：
 
-公开版写入 10 个通用分区：
+`cdt -> sbl1 -> rpm -> tz -> hyp -> sec -> fsc -> aboot -> boot -> rootfs -> gpt_main0 -> gpt_backup0`
 
-`cdt -> sbl1 -> rpm -> tz -> hyp -> sec -> fsc -> aboot -> boot -> rootfs`
-
-每次设备复位后按提示重新冷进 9008，脚本自动重新识别 COM 口继续；最后自动安装 overlay 并重启。
+> 本版 `flash_9008.ps1` 不自动执行分区备份，刷机前请自行确认已备份原机重要分区和 NV。全量刷写 bootloader / GPT 有风险，务必确认机型和分区布局一致。
 
 ## 限制
 
-1. **SIM 只能识别中国电信卡（46011）**；中国移动、中国联通卡不识别，会报 `sim-missing` / `no-atr-received`。
-2. 仅适用于同型号 UFI001B / MSM8916 / 同 eMMC 分区布局。
-3. 不含 NV，目标机必须使用自己的 modemst1/modemst2/fsg。
-4. 公开 overlay 不含本机短信、密钥、WiFi 密码。
-5. 全量刷写 bootloader 分区有风险；刷机前自动备份，但仍需确认机型和分区一致。
+1. **SIM 目前只验证中国电信卡（46011）**；中国移动、中国联通卡未验证，可能不识别。
+2. 仅适用于同型号 UFI-W-001 / UFI001B / MSM8916 / 同 eMMC 分区布局。
+3. 不含 NV/IMEI/devinfo，目标机必须已有自己的有效 NV。
+4. 不含本机短信、通知凭据、dropbear 主机密钥、WiFi 密码。
+5. 全量刷写 bootloader 分区有风险，请确认机型一致并提前备份。

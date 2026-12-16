@@ -1,26 +1,28 @@
-高通 410 UFI W001（UFI001B / MSM8916）OpenWrt r43519 公开发布。
-
-## SIM 限制
-
-**本包只能识别中国电信卡（46011）。中国移动、中国联通卡不识别，表现为 `sim-missing` / `no-atr-received`。**
+高通 410 UFI W001（UFI001B / MSM8916）OpenWrt 7.3.8 公开全量包（2026-12-16 公开脱敏版）
 
 ## 资产
 
-- `04_OpenWrt_r43519_public.zip`：公开脱敏包，含 OpenWrt 底层、公开干净 overlay、基带、SimAdmin UI 补丁、ADB、自动备份和刷后自动安装。
-- `W001_pkg11_ufi001c_baseband.zip`：pkg11 / ufi001c 基带 23 文件。
-- `SHA256SUMS.txt`：校验值。
+- `w001_7.3.8_public.zip`：公开脱敏全量 9008 包（261.6 MB，274,329,022 B）
+  SHA256：`03E7329A33F0F76827D7DBABDF691534798B21C161F71AEEBE9BBAD7833DC454`
+- `SHA256SUMS.txt`：包内文件校验清单
 
-## 刷完就能用
+历史 `v1.0.0` 的旧版 r43519 包和 `W001_pkg11_ufi001c_baseband.zip` 继续保留。
 
-- `flash_edl.ps1` 先自动全量备份 14 个 eMMC 分区，再全量刷 10 个通用分区。
-- 刷完自动等 ADB，执行 `post_flash_public.ps1`：安装公开 overlay、基带、SimAdmin UI 补丁，然后重启。
-- 首次启动：SSID `W001`（无密码），后台 `http://192.168.10.1:3000`。
+## 本版内容
 
-## 脱敏
+- OpenWrt 7.3.8 / aarch64 全量 9008 刷机包，共 12 项：
+  `cdt / sbl1 / rpm / tz / hyp / sec / fsc / aboot / boot / rootfs / gpt_main0 / gpt_backup0`
+- **不包含也不刷写 `modemst1` / `modemst2` / `fsg` / `devinfo`**：目标机保留自己的基带 NV、IMEI 和设备序列号，不跨机克隆。
+- 根文件系统已脱敏：清空 SimAdmin `data.db` 全部记录，替换为干净默认 `config.json`，删除 dropbear 主机密钥、`/root` 整盘镜像与基带备份、旧脚本备份、设备生成的 DHCP DUID。
+- 默认状态：Wi-Fi `ImmortalWrt`（无密码），管理地址 `http://192.168.10.1/`，SimAdmin `http://192.168.10.1:3001/`，默认 APN `ctnet`；通知渠道默认关闭，无 webhook / secret。
+- 刷机方式：双击 `flash_oneclick.cmd`，或运行 `flash_9008.ps1`。本版脚本不自动备份，刷机前请自行确认已备份原机重要分区和 NV。
 
-- 不含 NV/IMEI、devinfo、本机短信、dropbear 主机密钥、WiFi 密码。
-- 目标机使用自己的 NV/IMEI；完整本机包仅本地保留。
-- 来源：SimAdmin https://github.com/3899/SimAdmin
-- 硬件丝印：W001
+## 脱敏说明
 
-仅适用于高通 410 UFI W001（UFI001B / MSM8916）同型号、同 eMMC 分区布局；仅识别中国电信卡，移动/联通卡不识别；刷机有风险。
+公开仓库不包含：IMEI、NV/射频校准、设备序列号、ICCID、IMSI、手机号、SMSC、短信正文/验证码、钉钉 webhook URL/secret、dropbear 主机密钥、设备 DHCP DUID。已对 `system-ext4.img` 内删除文件所在块做清零，并重新计算包内 `SHA256SUMS.txt`。
+
+## SIM 限制
+
+**目前只验证中国电信卡（46011）。中国移动、中国联通卡未验证，可能表现为 `sim-missing` / `no-atr-received`。**
+
+仅适用于高通 410 UFI W001（UFI-W-001 / UFI001B / MSM8916）同型号、同 eMMC 分区布局；不含 NV，目标机必须使用自己的有效 NV；全量刷写 bootloader / GPT 有风险，刷机前请确认机型和分区一致并做好备份。
