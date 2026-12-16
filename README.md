@@ -58,17 +58,18 @@
 
 ## 全量刷写
 
-1. 设备先断开 USB。
+1. 设备先断开 USB，确认备份目录所在磁盘至少剩余 4.2GB（默认 `D:\W001_backup\W001_before_flash_<时间>`，可用 `-BackupDir` 指定）。
 2. 双击 `flash_oneclick.cmd`（内部调用 `flash_9008.ps1`）。
 3. 脚本自动查找 9008 端口；检测到 ADB 会先执行 `adb reboot edl`，检测到 fastboot 会尝试 `fastboot oem edl`，都没有时按提示冷进入：拔 USB -> 按住按键 -> 插 USB -> 1~2 秒后松手。
-4. 一个 `emmcdl -x` 会话依次写入 12 项；GPT 主/备表最后写，中途失败仍保持原分区表。
-5. 写完后自动复位；拔掉 USB，等 3 秒再插回，首次启动约 60~70 秒。
+4. 进入 9008 后先做**整盘 eMMC 全量备份**（7,569,408 扇区 / 3,875,536,896 B，包含 GPT、NV、devinfo、boot、rootfs 等全部分区），生成 `emmc_full.bin`、`backup_log.txt`、`backup_info.txt` 和 `SHA256SUMS.txt`；备份大小和 SHA256 校验通过后才开始刷机。
+5. 备份完成后若设备退出 9008，脚本会提示重新进入 9008，然后一个 `emmcdl -x` 会话依次写入 12 项；GPT 主/备表最后写，中途失败仍保持原分区表。
+6. 写完后自动复位；拔掉 USB，等 3 秒再插回，首次启动约 60~70 秒。
 
 写入的 12 项：
 
 `cdt -> sbl1 -> rpm -> tz -> hyp -> sec -> fsc -> aboot -> boot -> rootfs -> gpt_main0 -> gpt_backup0`
 
-> 本版 `flash_9008.ps1` 不自动执行分区备份，刷机前请自行确认已备份原机重要分区和 NV。全量刷写 bootloader / GPT 有风险，务必确认机型和分区布局一致。
+> 刷机前会自动生成整盘全量备份，备份失败或空间不足会直接中止，不会开始写入。全量刷写 bootloader / GPT 有风险，务必确认机型和分区布局一致。
 
 ## 限制
 

@@ -2,8 +2,8 @@
 
 ## 资产
 
-- `w001_7.3.8_public.zip`：公开脱敏全量 9008 包（261.6 MB，274,329,022 B）
-  SHA256：`03E7329A33F0F76827D7DBABDF691534798B21C161F71AEEBE9BBAD7833DC454`
+- `w001_7.3.8_public.zip`：公开脱敏全量 9008 包（261.6 MB，274,330,653 B）
+  SHA256：`AD327D84335E04131104C64F5E00D0109D921228A70E314FA8923E466A6FA55F`
 - `SHA256SUMS.txt`：包内文件校验清单
 
 历史 `v1.0.0` 的旧版 r43519 包和 `W001_pkg11_ufi001c_baseband.zip` 继续保留。
@@ -15,7 +15,7 @@
 - **不包含也不刷写 `modemst1` / `modemst2` / `fsg` / `devinfo`**：目标机保留自己的基带 NV、IMEI 和设备序列号，不跨机克隆。
 - 根文件系统已脱敏：清空 SimAdmin `data.db` 全部记录，替换为干净默认 `config.json`，删除 dropbear 主机密钥、`/root` 整盘镜像与基带备份、旧脚本备份、设备生成的 DHCP DUID。
 - 默认状态：Wi-Fi `ImmortalWrt`（无密码），管理地址 `http://192.168.10.1/`，SimAdmin `http://192.168.10.1:3001/`，默认 APN `ctnet`；通知渠道默认关闭，无 webhook / secret。
-- 刷机方式：双击 `flash_oneclick.cmd`，或运行 `flash_9008.ps1`。本版脚本不自动备份，刷机前请自行确认已备份原机重要分区和 NV。
+- 刷机方式：双击 `flash_oneclick.cmd`，或运行 `flash_9008.ps1`。脚本会先全量备份整盘 eMMC（默认保存到 `D:\W001_backup\W001_before_flash_<时间>\emmc_full.bin`，含 GPT/NV/devinfo/boot/rootfs 全部分区并生成 SHA256），备份校验通过后才开始刷机；备份失败或磁盘空间不足会中止。
 
 ## 脱敏说明
 
